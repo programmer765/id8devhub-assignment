@@ -1,0 +1,18 @@
+{
+  "name": "client",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev":"vite","build":"tsc --noEmit && vite build","typecheck":"tsc --noEmit"},
+  "dependencies": {
+    "@id8devhub/shared":"workspace:*",
+    "react":"^19.2.0","react-dom":"^19.2.0",
+    "@tanstack/react-query":"^5","@tanstack/react-table":"^8",
+    "lucide-react":"latest","recharts":"^3","react-is":"^19.2.0",
+    "clsx":"^2","tailwind-merge":"^3","class-variance-authority":"^0.7.1"
+  },
+  "devDependencies": {
+    "@types/react":"^19","@types/react-dom":"^19",
+    "vite":"^8","@vitejs/plugin-react":"^6",
+    "tailwindcss":"^4","@tailwindcss/vite":"^4","shadcn":"latest"
+  }
+}

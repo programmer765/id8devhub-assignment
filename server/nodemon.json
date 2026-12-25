@@ -1,0 +1,5 @@
+{
+  "watch": ["src", "../shared/src", "data"],
+  "ext": "ts,json",
+  "exec": "tsx --conditions=id8devhub-source src/index.ts"
+}
