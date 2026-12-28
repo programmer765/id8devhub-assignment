@@ -216,21 +216,31 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
                   <p>
                     <Icon />
                     {title}
+                    {value != null &&
+                      report.trends.some((row) =>
+                        key === "errorRate"
+                          ? row.missing.errors || row.missing.requests
+                          : row.missing[key],
+                      ) && <span className="partial">Partial</span>}
                   </p>
                   <b title={value?.toLocaleString("en-US")}>
                     {value == null ? "—" : format(value)}
                   </b>
-                  <ComparisonNote
-                    comparison={
-                      report.stats.comparisons[
-                        key === "requests"
-                          ? "totalRequests"
-                          : key === "costUsd"
-                            ? "totalCost"
-                            : "errorRate"
-                      ]
-                    }
-                  />
+                  {value == null ? (
+                    <small className="comparison">No usable values</small>
+                  ) : (
+                    <ComparisonNote
+                      comparison={
+                        report.stats.comparisons[
+                          key === "requests"
+                            ? "totalRequests"
+                            : key === "costUsd"
+                              ? "totalCost"
+                              : "errorRate"
+                        ]
+                      }
+                    />
+                  )}
                 </div>
                 <Spark rows={report.trends} field={key} color={color} />
               </section>
@@ -238,7 +248,9 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
           </div>
           {!report.meta.isComplete && (
             <p className="mt-3">
-              Incomplete coverage · Totals use available data only.
+              {report.meta.availableRecords} of {report.meta.expectedRecords}{" "}
+              service days reported. Missing values are excluded, never counted
+              as zero.
             </p>
           )}
           <section className="insights">

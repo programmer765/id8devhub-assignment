@@ -409,3 +409,20 @@ details[open] summary svg {
   max-width: min(260px, 74vw);
   white-space: normal !important;
 }
+.partial {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 5px;
+  border-radius: 5px;
+  color: #884500;
+  background: #fff1d4;
+}
+.bar .bar-value {
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+.bar-value .partial {
+  font-size: 10px;
+  padding: 1px 3px;
+}

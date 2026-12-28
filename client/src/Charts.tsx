@@ -87,6 +87,11 @@ export function Charts({
     (a, b) => (b.totalCost ?? 0) - (a.totalCost ?? 0),
   );
   const first = sorted[0];
+  const hasValues = rows.some((row) =>
+    metric === "p95Ms"
+      ? Object.values(row.latencyByService).some((n) => n != null)
+      : row[metric] != null,
+  );
   const gaps = rows.filter((row) => excluded(row, metric).length);
   const missingNote = (row: Trend) =>
     shortDate(row.date) + " · " + excluded(row, metric).join(", ") + " missing";
@@ -116,81 +121,92 @@ export function Charts({
             ))}
           </div>
         </div>
-        <div className="plot" key={metric}>
-          <ResponsiveContainer>
-            <AreaChart data={rows} margin={{ right: 24, top: 10 }}>
-              <CartesianGrid
-                vertical={false}
-                strokeDasharray="4 4"
-                stroke="var(--border)"
-              />
-              <XAxis
-                dataKey="date"
-                tickFormatter={(s) =>
-                  new Date(s).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    timeZone: "UTC",
-                  })
-                }
-                tickLine={false}
-                minTickGap={12}
-              />
-              <YAxis
-                width={68}
-                axisLine={false}
-                tickLine={false}
-                domain={["auto", "auto"]}
-                tickFormatter={fmt}
-              />
-              {gaps.map((row) => (
-                <ReferenceLine
-                  key={row.date}
-                  x={row.date}
-                  stroke="#d97706"
-                  strokeWidth={2}
-                  strokeDasharray="5 3"
+        {!hasValues ? (
+          <div
+            role="status"
+            className="plot grid place-items-center text-center"
+          >
+            No {tabs[metric].toLowerCase()} values available for this selection.
+          </div>
+        ) : (
+          <div className="plot" key={metric}>
+            <ResponsiveContainer>
+              <AreaChart data={rows} margin={{ right: 24, top: 10 }}>
+                <CartesianGrid
+                  vertical={false}
+                  strokeDasharray="4 4"
+                  stroke="var(--border)"
                 />
-              ))}
-              <Tooltip
-                filterNull={false}
-                labelFormatter={(label) => {
-                  const row = rows.find((r) => r.date === label);
-                  return row && excluded(row, metric).length
-                    ? missingNote(row)
-                    : String(label);
-                }}
-                isAnimationActive={false}
-                contentStyle={{ background: "var(--card)", borderRadius: 10 }}
-                formatter={(v) => (v == null ? "Unavailable" : fmt(Number(v)))}
-              />
-              {metric === "p95Ms" && services.length > 1 ? (
-                services.map((s, i) => (
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(s) =>
+                    new Date(s).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      timeZone: "UTC",
+                    })
+                  }
+                  tickLine={false}
+                  minTickGap={12}
+                />
+                <YAxis
+                  width={68}
+                  axisLine={false}
+                  tickLine={false}
+                  domain={["auto", "auto"]}
+                  tickFormatter={fmt}
+                />
+                {gaps.map((row) => (
+                  <ReferenceLine
+                    key={row.date}
+                    x={row.date}
+                    stroke="#d97706"
+                    strokeWidth={2}
+                    strokeDasharray="5 3"
+                  />
+                ))}
+                <Tooltip
+                  filterNull={false}
+                  labelFormatter={(label) => {
+                    const row = rows.find((r) => r.date === label);
+                    return row && excluded(row, metric).length
+                      ? missingNote(row)
+                      : String(label);
+                  }}
+                  isAnimationActive={false}
+                  contentStyle={{ background: "var(--card)", borderRadius: 10 }}
+                  formatter={(v) =>
+                    v == null ? "Unavailable" : fmt(Number(v))
+                  }
+                />
+                {metric === "p95Ms" && services.length > 1 ? (
+                  services.map((s, i) => (
+                    <Area
+                      isAnimationActive={false}
+                      key={s.service}
+                      name={s.service}
+                      dataKey={(r) => r.latencyByService[s.service]}
+                      fill="none"
+                      stroke={"hsl(" + i * 137.5 + " 70% 48%)"}
+                      strokeWidth={2}
+                    />
+                  ))
+                ) : (
                   <Area
                     isAnimationActive={false}
-                    key={s.service}
-                    name={s.service}
-                    dataKey={(r) => r.latencyByService[s.service]}
-                    fill="none"
-                    stroke={"hsl(" + i * 137.5 + " 70% 48%)"}
-                    strokeWidth={2}
+                    dataKey={metric}
+                    name={tabs[metric]}
+                    stroke="var(--blue)"
+                    strokeWidth={2.5}
+                    fill="var(--blue)"
+                    fillOpacity={0.13}
+                    dot={{ r: 4, fill: "var(--card)" }}
                   />
-                ))
-              ) : (
-                <Area
-                  isAnimationActive={false}
-                  dataKey={metric}
-                  name={tabs[metric]}
-                  stroke="var(--blue)"
-                  strokeWidth={2.5}
-                  fill="var(--blue)"
-                  fillOpacity={0.13}
-                  dot={{ r: 4, fill: "var(--card)" }}
-                />
-              )}
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+                )}
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
         {gaps.length > 0 && (
           <p className="chart-gaps">
             {gaps.map(missingNote).join("  /  ")}. Only reported values are
@@ -219,7 +235,12 @@ export function Charts({
                     }}
                   />
                 </span>
-                {s.totalCost == null ? "—" : money(s.totalCost)}
+                <span className="bar-value">
+                  {s.totalCost == null ? "—" : money(s.totalCost)}
+                  {s.totalCost != null && s.missing.costUsd > 0 && (
+                    <span className="partial">Partial</span>
+                  )}
+                </span>
               </button>
             ))
           : Object.entries({
