@@ -1,3 +1,4 @@
+import { FilterSelect } from "./FilterSelect";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type {
@@ -106,51 +107,39 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
     <>
       <div className="toolbar">
         <h1>{service ? service : "Service overview"}</h1>
-        <label>
-          <Layers />
-          <select
-            aria-label="Service"
-            value={service}
-            onChange={(e) => setService(e.target.value)}
-          >
-            <option value="">All services</option>
-            {metadata.services.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <ChevronDown />
-        </label>
-        <label>
-          <Globe />
-          <select
-            aria-label="Region"
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-          >
-            <option value="">All regions</option>
-            {metadata.regions.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <ChevronDown />
-        </label>
-        <label>
-          <CalendarDays />
-          {date.formatRange(new Date(startDate), new Date(max))}
-          <select
-            className="absolute inset-0 opacity-0 w-full"
-            aria-label="Date range"
-            value={days}
-            onChange={(e) => setDays(+e.target.value)}
-          >
-            {[7, 14, 30].map((n) => (
-              <option key={n} value={n}>
-                Last {n} days
-              </option>
-            ))}
-          </select>
-          <ChevronDown />
-        </label>
+        <div className="filters">
+          <FilterSelect
+            label="Service"
+            icon={Layers}
+            value={service || "*"}
+            onChange={(v) => setService(v === "*" ? "" : v)}
+            options={[
+              { value: "*", label: "All services" },
+              ...metadata.services.map((value) => ({ value, label: value })),
+            ]}
+          />
+          <FilterSelect
+            label="Region"
+            icon={Globe}
+            value={region || "*"}
+            onChange={(v) => setRegion(v === "*" ? "" : v)}
+            options={[
+              { value: "*", label: "All regions" },
+              ...metadata.regions.map((value) => ({ value, label: value })),
+            ]}
+          />
+          <FilterSelect
+            label="Date range"
+            icon={CalendarDays}
+            value={String(days)}
+            display={date.formatRange(new Date(startDate), new Date(max))}
+            onChange={(v) => setDays(Number(v))}
+            options={[7, 14, 30].map((n) => ({
+              value: String(n),
+              label: "Last " + n + " days",
+            }))}
+          />
+        </div>
       </div>
       {service && (
         <button className="mb-4" onClick={() => investigate("", "requests")}>

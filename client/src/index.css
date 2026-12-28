@@ -34,7 +34,6 @@ main {
 }
 nav,
 button,
-label,
 h2,
 p,
 small,
@@ -69,15 +68,13 @@ i {
 i.online {
   color: #10ac60;
 }
-button,
-select {
+button {
   cursor: pointer;
 }
 button:hover {
   color: var(--blue);
 }
 button svg,
-label svg,
 p svg {
   width: 17px;
   height: 17px;
@@ -103,7 +100,6 @@ h1 {
 h2 {
   font-size: 19px;
 }
-label,
 .action,
 .tabs {
   position: relative;
@@ -112,18 +108,6 @@ label,
   background: var(--card);
   border-radius: 8px;
   font-weight: 500;
-}
-label:focus-within {
-  outline: 2px solid var(--blue);
-}
-select {
-  appearance: none;
-  outline: none;
-  field-sizing: content;
-  background: var(--card);
-}
-label svg:last-child {
-  pointer-events: none;
 }
 section {
   background: var(--card);
@@ -264,11 +248,6 @@ b {
   .toolbar {
     gap: 6px;
   }
-  label {
-    font-size: 12px;
-    padding: 8px;
-    gap: 4px;
-  }
   nav {
     font-size: 0;
     gap: 5px;
@@ -346,7 +325,6 @@ b {
 .report[aria-busy="true"] {
   opacity: 0.65;
 }
-label:hover,
 .action:hover {
   border-color: var(--blue);
 }
@@ -360,8 +338,6 @@ label:hover,
   .app,
   header,
   section,
-  label,
-  select,
   .tabs,
   button,
   p,
@@ -407,5 +383,132 @@ label:hover,
   }
   .plot {
     animation: reveal 220ms ease-out;
+  }
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 178px 178px 218px;
+  gap: 10px;
+}
+.filter-trigger,
+.filter-menu {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.filter-trigger {
+  height: 42px;
+  padding: 0 13px;
+  min-width: 0;
+  box-shadow: 0 1px 2px #10182808;
+}
+.filter-trigger span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.filter-trigger svg {
+  flex: none;
+  color: var(--muted);
+}
+.filter-trigger svg:last-child {
+  margin-left: auto;
+  width: 16px;
+}
+.filter-trigger[data-state="open"] svg:last-child {
+  rotate: 180deg;
+}
+.filter-trigger:is(:hover, :focus-visible, [data-state="open"]) {
+  border-color: var(--blue);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 12%, transparent);
+  outline: none;
+}
+.filter-trigger:is(:hover, :focus-visible, [data-state="open"]) svg {
+  color: var(--blue);
+}
+.filter-menu {
+  width: var(--radix-select-trigger-width);
+  max-height: var(--radix-select-content-available-height);
+  overflow: hidden;
+  z-index: 20;
+  box-shadow:
+    0 12px 32px #1018281c,
+    0 2px 6px #1018280a;
+  transform-origin: var(--radix-select-content-transform-origin);
+}
+.filter-menu [data-radix-select-viewport] {
+  padding: 5px;
+}
+.filter-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 37px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  outline: none;
+}
+.filter-trigger,
+.filter-trigger *,
+.filter-option,
+.filter-option * {
+  cursor: pointer;
+}
+.filter-option[data-highlighted] {
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+}
+.filter-option[data-state="checked"] {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+}
+.filter-option[data-state="checked"][data-highlighted] {
+  background: color-mix(in srgb, var(--blue) 17%, transparent);
+}
+@media (max-width: 740px) {
+  .filters {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .filter-trigger:last-of-type {
+    grid-column: 1/-1;
+  }
+  .filter-trigger,
+  .filter-menu {
+    font-size: 13px;
+  }
+  .filter-trigger {
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .filter-option {
+    padding: 8px 5px;
+    min-height: 42px;
+  }
+}
+@media (max-width: 360px) {
+  .filters {
+    grid-template-columns: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .filter-menu[data-state="open"] {
+    animation: menu-in 150ms ease-out;
+  }
+  .filter-menu[data-state="closed"] {
+    animation: menu-in 110ms ease-in reverse;
+  }
+  .filter-option {
+    transition: background-color 120ms ease;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
   }
 }
