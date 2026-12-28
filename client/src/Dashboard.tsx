@@ -156,9 +156,24 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
           <section />
         </div>
       ) : !report.meta.availableRecords ? (
-        <section>
-          No data for this selection.{" "}
-          <button onClick={reset}>Reset filters</button>
+        <section role="status">
+          {report.meta.expectedRecords > 0 ? (
+            <>
+              <h2>Missing service data</h2>
+              <p className="mt-2">
+                No record was reported for {service || "this selection"} on{" "}
+                {startDate === endDate
+                  ? startDate
+                  : startDate + " through " + endDate}
+                . Traffic and costs are unknown. See data quality for details.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>No matching services</h2>
+              <p className="mt-2">Try a different service or region.</p>
+            </>
+          )}
         </section>
       ) : (
         <div
