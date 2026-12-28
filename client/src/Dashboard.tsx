@@ -89,6 +89,8 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
     setMetric(tab);
   };
   const report = query.data;
+  const noHistory =
+    report?.stats.comparisons.totalRequests.reason === "Period unavailable";
   const reset = () => {
     update(defaults);
     setMetric("requests");
@@ -219,14 +221,6 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
               </section>
             ))}
           </div>
-          {Object.values(report.stats.comparisons).some(
-            (c) => c.reason === "Incomplete coverage",
-          ) && (
-            <p className="coverage-note">
-              Some comparisons are unavailable because the selected or previous
-              period has missing data.
-            </p>
-          )}
           {!report.meta.isComplete && (
             <p className="mt-3">
               Incomplete coverage · Totals use available data only.
@@ -256,6 +250,13 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
             </div>
             <div className="disclosure" inert={!open}>
               <div>
+                {noHistory && (
+                  <p className="mt-3" role="status">
+                    Trend alerts are unavailable. There isn’t enough earlier
+                    data for an equal-length comparison. Try a shorter range
+                    ending later in the month.
+                  </p>
+                )}
                 {report.alerts.length ? (
                   report.alerts.map((i) => (
                     <button
@@ -282,8 +283,15 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
                       <ArrowRight className="ml-auto" />
                     </button>
                   ))
-                ) : (
-                  <p className="mt-3">No alerts for the available data.</p>
+                ) : noHistory ? null : (
+                  <p className="mt-3">
+                    {!report.meta.isComplete ||
+                    Object.values(report.stats.comparisons).some(
+                      (c) => c.reason,
+                    )
+                      ? "No alerts from the checks that could run. Missing or undefined values limit comparisons."
+                      : "No alert thresholds were crossed."}
+                  </p>
                 )}{" "}
               </div>
             </div>
@@ -308,7 +316,19 @@ function ComparisonNote({
 }: {
   comparison: Overview["comparisons"]["errorRate"];
 }) {
-  if (c.change == null) return null;
+  if (c.change == null) {
+    const reasons: Record<string, string> = {
+      "Period unavailable": "Not enough history",
+      "Incomplete coverage": "Missing data in comparison",
+      "Zero baseline": "Previous value was zero",
+      "Undefined metric": "Metric unavailable",
+    };
+    return (
+      <small className="comparison">
+        {reasons[c.reason ?? ""] ?? "Comparison unavailable"}
+      </small>
+    );
+  }
   return (
     <small className="comparison">
       {c.change > 0 ? "+" : ""}
