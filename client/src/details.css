@@ -1,0 +1,400 @@
+.controls,
+.row-head,
+footer,
+.search,
+summary,
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.controls {
+  justify-content: flex-end;
+  gap: 20px;
+}
+.row-head,
+footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.primary {
+  background: #175aff;
+  border-radius: 8px;
+  padding: 8px 20px;
+  color: white;
+}
+.primary:hover {
+  background: #104bdc;
+  color: white;
+}
+.calendar {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 12px 45px #10182824;
+  z-index: 21;
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+}
+.calendar .rdp-root {
+  --rdp-accent-color: var(--blue);
+  --rdp-accent-background-color: color-mix(
+    in srgb,
+    var(--blue) 13%,
+    var(--card)
+  );
+  --rdp-day-width: clamp(35px, 11vw, 44px);
+  --rdp-day-height: 40px;
+  --rdp-day_button-height: 36px;
+  --rdp-day_button-width: var(--rdp-day-width);
+  --rdp-day_button-border-radius: 8px;
+}
+.calendar .rdp-day_button {
+  margin: auto;
+}
+.calendar .rdp-selected {
+  font-size: 14px;
+}
+.calendar .rdp-caption_label {
+  font-size: 16px;
+}
+.calendar .rdp-disabled button {
+  cursor: not-allowed;
+}
+.calendar .rdp-day_button:hover {
+  background: var(--rdp-accent-background-color);
+}
+.calendar .rdp-selected .rdp-day_button:hover {
+  color: var(--ink);
+}
+.periods {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.periods button {
+  font-size: 12px;
+  padding: 7px 5px;
+  border-radius: 6px;
+  gap: 2px;
+}
+.periods button[aria-pressed="true"],
+.count,
+.status.unknown {
+  background: var(--bg);
+  color: var(--muted);
+}
+.periods button[aria-pressed="true"] {
+  color: var(--blue);
+}
+.calendar p {
+  font-size: 12px;
+  padding: 10px 0 14px;
+}
+.comparison {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+.services {
+  margin-top: 18px;
+  padding: 0;
+}
+.services .row-head {
+  padding: 18px 20px;
+}
+.count {
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 2px 7px;
+  font-weight: 550;
+}
+.search {
+  border-radius: 9px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  gap: 8px;
+}
+.search:focus-within {
+  border-color: var(--blue);
+}
+.search input {
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  color: var(--ink);
+}
+.services table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+}
+.services :is(th, td) {
+  padding: 11px 20px;
+  border-top: 1px solid var(--border);
+}
+.services th {
+  background: var(--bg);
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.services :is(td, th):nth-child(-n + 2) {
+  text-align: left;
+}
+.services th button {
+  gap: 5px;
+}
+.services th:nth-child(n + 3) button {
+  margin-left: auto;
+}
+.services th svg {
+  width: 14px;
+}
+.services tbody tr,
+summary {
+  cursor: pointer;
+}
+.services tbody tr:is(:hover, :focus-within) {
+  background: color-mix(in srgb, var(--blue) 5%, transparent);
+}
+.services td button {
+  font-weight: 600;
+}
+.services small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.status {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  text-transform: capitalize;
+  font-weight: 600;
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+.status i {
+  width: 7px;
+  height: 7px;
+}
+.normal {
+  background: #def8ea;
+  color: #106843;
+}
+.dark .normal {
+  background: #14382c;
+  color: #7ae0b1;
+}
+.empty {
+  padding: 24px;
+  justify-content: center;
+}
+footer {
+  padding: 19px 4px;
+  font-size: 13px;
+}
+footer > button,
+.empty button {
+  color: var(--blue);
+  font-weight: 550;
+}
+dialog {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: none;
+  width: min(465px, 100%);
+  max-width: 100%;
+  background: var(--card);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #0b142b66;
+  backdrop-filter: blur(2px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.drawer {
+  padding: 26px;
+  min-height: 100%;
+}
+.drawer .row-head h2 {
+  font-size: 25px;
+  margin-bottom: 6px;
+}
+.drawer .row-head button {
+  padding: 9px;
+}
+.drawer section {
+  margin: 24px 0;
+}
+.drawer progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--blue);
+  margin: 10px 0;
+}
+.drawer details {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.drawer summary {
+  padding: 15px;
+  font-weight: 550;
+}
+summary svg {
+  margin-left: auto;
+}
+details[open] summary svg {
+  rotate: 180deg;
+}
+.drawer article {
+  padding: 14px;
+  background: var(--bg);
+  line-height: 1.6;
+  border-top: 1px solid var(--border);
+}
+.drawer p {
+  line-height: 1.5;
+}
+.skeleton section {
+  height: 135px;
+  background: linear-gradient(
+    110deg,
+    var(--card) 30%,
+    var(--bg) 50%,
+    var(--card) 70%
+  );
+  background-size: 250% 100%;
+}
+.skeleton > section {
+  margin-top: 18px;
+  height: 200px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calendar {
+    animation: menu-in 160ms ease-out;
+  }
+  dialog[open] {
+    animation: slide-in 0.28s ease-out;
+  }
+  .skeleton section {
+    animation: load 1.4s infinite;
+  }
+  .services tr {
+    transition: background-color 0.2s;
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes load {
+  to {
+    background-position: -180% 0;
+  }
+}
+@media (max-width: 950px) {
+  .services :is(th, td) {
+    padding: 11px 8px;
+  }
+}
+@media (max-width: 740px) {
+  .services .row-head {
+    padding: 14px;
+  }
+  .search {
+    width: 100%;
+  }
+  .services :is(table, thead, tbody) {
+    display: block;
+  }
+  .services thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 5px 8px;
+    background: var(--bg);
+  }
+  .services th {
+    font-size: 12px;
+    padding: 6px;
+    border: 0;
+  }
+  .services th button {
+    gap: 2px;
+  }
+  .services tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--border);
+    padding: 8px;
+  }
+  .services td {
+    display: grid;
+    text-align: left;
+    border: 0;
+    padding: 7px;
+  }
+  .services td:nth-child(2) {
+    place-items: center end;
+  }
+  .services td[data-label]:before {
+    content: attr(data-label);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .drawer {
+    padding: 18px;
+  }
+  .filters .filter-trigger:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .calendar {
+    padding: 10px;
+  }
+  .comparison {
+    font-size: 11px;
+  }
+  .cards section {
+    gap: 4px;
+  }
+  .spark {
+    width: 35%;
+  }
+  footer {
+    justify-content: center;
+  }
+}
+.coverage-note {
+  margin: 10px 0 0 3px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.drawer progress {
+  height: 7px;
+  appearance: none;
+  border: none;
+  background: var(--bg);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.drawer progress::-webkit-progress-bar {
+  background: var(--bg);
+}
+.drawer progress::-webkit-progress-value {
+  background: var(--blue);
+}
+.drawer progress::-moz-progress-bar {
+  background: var(--blue);
+}

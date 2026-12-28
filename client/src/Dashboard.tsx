@@ -1,3 +1,7 @@
+import { Services } from "./Services";
+import { DateFilter } from "./DateFilter";
+import { QualityPanel } from "./Quality";
+import { useFilters } from "./filters";
 import { FilterSelect } from "./FilterSelect";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -12,7 +16,6 @@ import type {
 import {
   Layers,
   Globe,
-  CalendarDays,
   Lightbulb,
   ChevronDown,
   ArrowRight,
@@ -48,18 +51,12 @@ function describe(i: Insight) {
   );
 }
 export default function Dashboard({ metadata }: { metadata: Metadata }) {
-  const [service, setService] = useState(""),
-    [region, setRegion] = useState(""),
-    [days, setDays] = useState(7);
+  const { selection, update, defaults } = useFilters(metadata);
+  const { service, region, startDate, endDate } = selection;
+  const setService = (service: string) => update({ service });
   const [open, setOpen] = useState(true),
     [metric, setMetric] = useState<Metric>("requests");
-  const { min, max } = metadata.dateRange;
-  const startDate = new Date(
-    Math.max(Date.parse(min), Date.parse(max) - (days - 1) * 86400000),
-  )
-    .toISOString()
-    .slice(0, 10);
-  const params = new URLSearchParams({ startDate, endDate: max });
+  const params = new URLSearchParams({ startDate, endDate });
   if (service) params.set("service", service);
   if (region) params.set("region", region);
   const query = useQuery({
@@ -87,21 +84,14 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
       };
     },
   });
-  const date = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
   const investigate = (name: string, tab: Metric) => {
     setService(name);
     setMetric(tab);
   };
   const report = query.data;
   const reset = () => {
-    investigate("", "requests");
-    setRegion("");
-    setDays(7);
+    update(defaults);
+    setMetric("requests");
   };
   return (
     <>
@@ -122,37 +112,47 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
             label="Region"
             icon={Globe}
             value={region || "*"}
-            onChange={(v) => setRegion(v === "*" ? "" : v)}
+            onChange={(v) => update({ region: v === "*" ? "" : v })}
             options={[
               { value: "*", label: "All regions" },
               ...metadata.regions.map((value) => ({ value, label: value })),
             ]}
           />
-          <FilterSelect
-            label="Date range"
-            icon={CalendarDays}
-            value={String(days)}
-            display={date.formatRange(new Date(startDate), new Date(max))}
-            onChange={(v) => setDays(Number(v))}
-            options={[7, 14, 30].map((n) => ({
-              value: String(n),
-              label: "Last " + n + " days",
-            }))}
+          <DateFilter
+            limits={metadata.dateRange}
+            value={selection}
+            apply={update}
           />
         </div>
       </div>
-      {service && (
-        <button className="mb-4" onClick={() => investigate("", "requests")}>
-          <ArrowLeft />
-          Back to overview
-        </button>
+      {(service ||
+        region ||
+        startDate !== defaults.startDate ||
+        endDate !== defaults.endDate) && (
+        <div className="controls mb-4">
+          {service && (
+            <button onClick={() => investigate("", "requests")}>
+              <ArrowLeft />
+              Back to overview
+            </button>
+          )}
+          <button onClick={reset}>Reset filters</button>
+        </div>
       )}
       {query.isError ? (
         <button onClick={() => query.refetch()}>
           Report unavailable. Retry
         </button>
       ) : !report ? (
-        <section role="status">Loading report…</section>
+        <div role="status" aria-label="Loading report" className="skeleton">
+          <div className="cards">
+            <section />
+            <section />
+            <section />
+          </div>
+          <section />
+          <section />
+        </div>
       ) : !report.meta.availableRecords ? (
         <section>
           No data for this selection.{" "}
@@ -203,11 +203,30 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
                   <b title={value?.toLocaleString("en-US")}>
                     {value == null ? "—" : format(value)}
                   </b>
+                  <ComparisonNote
+                    comparison={
+                      report.stats.comparisons[
+                        key === "requests"
+                          ? "totalRequests"
+                          : key === "costUsd"
+                            ? "totalCost"
+                            : "errorRate"
+                      ]
+                    }
+                  />
                 </div>
                 <Spark rows={report.trends} field={key} color={color} />
               </section>
             ))}
           </div>
+          {Object.values(report.stats.comparisons).some(
+            (c) => c.reason === "Incomplete coverage",
+          ) && (
+            <p className="coverage-note">
+              Some comparisons are unavailable because the selected or previous
+              period has missing data.
+            </p>
+          )}
           {!report.meta.isComplete && (
             <p className="mt-3">
               Incomplete coverage · Totals use available data only.
@@ -276,8 +295,25 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
             change={setMetric}
             select={setService}
           />
+          <Services data={report.services} select={setService} />
         </div>
       )}
+      <QualityPanel limits={metadata.dateRange} />
     </>
+  );
+}
+
+function ComparisonNote({
+  comparison: c,
+}: {
+  comparison: Overview["comparisons"]["errorRate"];
+}) {
+  if (c.change == null) return null;
+  return (
+    <small className="comparison">
+      {c.change > 0 ? "+" : ""}
+      {Number(c.change.toFixed(2))}
+      {c.unit === "percent" ? "%" : " pp"} vs prior period
+    </small>
   );
 }
