@@ -45,13 +45,16 @@ function App() {
                 : "API offline"}
           </small>
           <button
+            className="theme-toggle"
             aria-label="Toggle theme"
+            aria-pressed={dark}
             onClick={() => {
               localStorage.theme = dark ? "light" : "dark";
               setDark(!dark);
             }}
           >
-            {dark ? <Sun /> : <Moon />}
+            <Moon />
+            <Sun />
           </button>
         </nav>
       </header>

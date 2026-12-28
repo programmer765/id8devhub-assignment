@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type {
   Metadata,
   Overview,
@@ -62,6 +62,7 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
   if (service) params.set("service", service);
   if (region) params.set("region", region);
   const query = useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["report", params.toString()],
     queryFn: async ({ signal }) => {
       async function get<T>(path: string): Promise<AnalyticsResponse<T>> {
@@ -76,6 +77,7 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
         get<ServiceSummary[]>("services"),
       ]);
       return {
+        selection: params.toString(),
         stats: overview.data,
         meta: overview.meta,
         trends: trends.data,
@@ -168,7 +170,12 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
           <button onClick={reset}>Reset filters</button>
         </section>
       ) : (
-        <>
+        <div
+          className="report"
+          key={report.selection}
+          aria-busy={query.isPlaceholderData}
+          inert={query.isPlaceholderData}
+        >
           <div className="cards">
             {(
               [
@@ -239,36 +246,39 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
                 <ChevronDown className={open ? "rotate-180" : ""} />
               </button>
             </div>
-            {open &&
-              (report.alerts.length ? (
-                report.alerts.map((i) => (
-                  <button
-                    className="finding"
-                    key={i.service + i.type}
-                    onClick={() =>
-                      investigate(
-                        i.service,
-                        i.unit === "ms"
-                          ? "p95Ms"
-                          : i.unit === "usd"
-                            ? "costUsd"
-                            : i.unit === "requests"
-                              ? "requests"
-                              : "errorRate",
-                      )
-                    }
-                  >
-                    <span className={i.severity}>
-                      <i />
-                      {i.severity}
-                    </span>
-                    {describe(i)}
-                    <ArrowRight className="ml-auto" />
-                  </button>
-                ))
-              ) : (
-                <p className="mt-3">No alerts for the available data.</p>
-              ))}
+            <div className="disclosure" inert={!open}>
+              <div>
+                {report.alerts.length ? (
+                  report.alerts.map((i) => (
+                    <button
+                      className="finding"
+                      key={i.service + i.type}
+                      onClick={() =>
+                        investigate(
+                          i.service,
+                          i.unit === "ms"
+                            ? "p95Ms"
+                            : i.unit === "usd"
+                              ? "costUsd"
+                              : i.unit === "requests"
+                                ? "requests"
+                                : "errorRate",
+                        )
+                      }
+                    >
+                      <span className={i.severity}>
+                        <i />
+                        {i.severity}
+                      </span>
+                      {describe(i)}
+                      <ArrowRight className="ml-auto" />
+                    </button>
+                  ))
+                ) : (
+                  <p className="mt-3">No alerts for the available data.</p>
+                )}{" "}
+              </div>
+            </div>
           </section>
           <Charts
             rows={report.trends}
@@ -277,7 +287,7 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
             change={setMetric}
             select={setService}
           />
-        </>
+        </div>
       )}
     </>
   );

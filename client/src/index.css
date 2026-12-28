@@ -311,3 +311,101 @@ b {
     padding: 15px 0;
   }
 }
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.theme-toggle svg {
+  grid-area: 1/1;
+}
+.theme-toggle:hover {
+  background: var(--bg);
+}
+.theme-toggle[aria-pressed="true"] svg:first-child,
+.theme-toggle[aria-pressed="false"] svg:last-child {
+  opacity: 0;
+  transform: rotate(-95deg) scale(0.4);
+}
+.disclosure {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.disclosure > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.insights .disclosure[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 0;
+}
+.report[aria-busy="true"] {
+  opacity: 0.65;
+}
+label:hover,
+.action:hover {
+  border-color: var(--blue);
+}
+@keyframes reveal {
+  from {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app,
+  header,
+  section,
+  label,
+  select,
+  .tabs,
+  button,
+  p,
+  small,
+  .bar i,
+  .recharts-surface :is(path, line, text, circle),
+  nav > svg {
+    transition:
+      background-color 300ms ease,
+      color 300ms ease,
+      border-color 300ms ease,
+      fill 300ms ease,
+      stroke 300ms ease,
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
+  .theme-toggle svg,
+  button[aria-expanded] svg {
+    transition:
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      rotate 260ms ease,
+      opacity 200ms ease;
+  }
+  .finding svg,
+  .action svg {
+    transition: transform 180ms ease;
+  }
+  :is(.finding, .action):hover svg {
+    transform: translateX(3px);
+  }
+  button:active {
+    transform: translateY(1px);
+  }
+  .disclosure {
+    transition:
+      grid-template-rows 280ms ease,
+      opacity 200ms ease,
+      margin 280ms ease;
+  }
+  .report {
+    animation: reveal 240ms ease-out;
+    transition: opacity 180ms ease;
+  }
+  .plot {
+    animation: reveal 220ms ease-out;
+  }
+}

@@ -94,7 +94,7 @@ export function Charts({
             ))}
           </div>
         </div>
-        <div className="plot">
+        <div className="plot" key={metric}>
           <ResponsiveContainer>
             <AreaChart data={rows} margin={{ right: 24, top: 10 }}>
               <CartesianGrid
@@ -122,6 +122,7 @@ export function Charts({
                 tickFormatter={fmt}
               />
               <Tooltip
+                isAnimationActive={false}
                 contentStyle={{ background: "var(--card)", borderRadius: 10 }}
                 formatter={(v) => fmt(Number(v))}
               />
