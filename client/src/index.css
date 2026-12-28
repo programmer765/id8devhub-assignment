@@ -1,1 +1,313 @@
 @import "tailwindcss";
+.app {
+  --bg: #f6f8fb;
+  --card: white;
+  --ink: #131722;
+  --muted: #555f70;
+  --border: #dce2eb;
+  --blue: #175aff;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font:
+    14px "Geist Variable",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0e1016;
+  --card: #191e28;
+  --ink: #fafafa;
+  --muted: #bdc5d4;
+  --border: #323a49;
+  --blue: #719cff;
+}
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+nav,
+main {
+  width: min(94%, 1420px);
+  margin: auto;
+}
+nav,
+button,
+label,
+h2,
+p,
+small,
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+nav {
+  height: 64px;
+  font-weight: 500;
+}
+nav strong {
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+nav span {
+  margin: 0 9px;
+  color: var(--muted);
+}
+small {
+  font-size: 13px;
+  margin-right: 15px;
+}
+i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+i.online {
+  color: #10ac60;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover {
+  color: var(--blue);
+}
+button svg,
+label svg,
+p svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+main {
+  padding: 28px 0;
+}
+.toolbar {
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+h1,
+h2,
+b {
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+h1 {
+  font-size: 30px;
+  margin-right: auto;
+}
+h2 {
+  font-size: 19px;
+}
+label,
+.action,
+.tabs {
+  position: relative;
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  background: var(--card);
+  border-radius: 8px;
+  font-weight: 500;
+}
+label:focus-within {
+  outline: 2px solid var(--blue);
+}
+select {
+  appearance: none;
+  outline: none;
+  field-sizing: content;
+  background: var(--card);
+}
+label svg:last-child {
+  pointer-events: none;
+}
+section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 20px;
+  min-width: 0;
+  box-shadow: 0 1px 3px #00123605;
+}
+.cards,
+.charts {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.cards section {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+}
+p {
+  color: var(--muted);
+  font-weight: 500;
+}
+b {
+  font-size: clamp(28px, 2.6vw, 38px);
+  display: block;
+  margin-top: 6px;
+}
+.spark {
+  width: 40%;
+  min-width: 0;
+  height: 58px;
+}
+.insights {
+  margin: 18px 0;
+  padding: 15px 20px 10px;
+}
+.insights h2 {
+  margin-right: auto;
+}
+.insights > div {
+  margin-bottom: 6px;
+}
+.finding {
+  border-top: 1px solid var(--border);
+  width: 100%;
+  padding: 10px 0;
+  text-align: left;
+  gap: 16px;
+}
+.finding span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 30px;
+  font-size: 12px;
+  text-transform: capitalize;
+  font-weight: 650;
+  min-width: 98px;
+  padding: 4px 8px;
+}
+.critical {
+  color: #b21821;
+  background: #ffe5e8;
+}
+.warning {
+  background: #fff1d4;
+  color: #905000;
+}
+.improvement {
+  background: #d5f8e5;
+  color: #186332;
+}
+.charts {
+  grid-template-columns: 1.65fr 1fr;
+}
+.tabs {
+  display: flex;
+  padding: 2px;
+}
+.tabs button {
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.tabs [aria-pressed="true"] {
+  background: #175aff;
+  color: white;
+}
+.plot {
+  height: 245px;
+  margin-top: 20px;
+  font-size: 12px;
+}
+.recharts-cartesian-axis text {
+  fill: var(--muted);
+}
+.bar {
+  display: grid;
+  grid-template-columns: 110px 1fr 68px;
+  text-align: left;
+  width: 100%;
+  height: 33px;
+}
+.bar i {
+  height: 12px;
+  background: var(--blue);
+  border-radius: 4px;
+}
+.bar span {
+  display: flex;
+}
+.bar:hover i {
+  opacity: 0.7;
+}
+@media (max-width: 1020px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+  .toolbar h1 {
+    width: 100%;
+  }
+  .cards section {
+    padding: 12px;
+  }
+}
+@media (max-width: 740px) {
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .cards section {
+    align-items: center;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  label {
+    font-size: 12px;
+    padding: 8px;
+    gap: 4px;
+  }
+  nav {
+    font-size: 0;
+    gap: 5px;
+  }
+  nav span {
+    display: none;
+  }
+  small {
+    margin-right: 4px;
+  }
+  .finding {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .finding span {
+    min-width: 78px;
+    font-size: 11px;
+  }
+  .insights,
+  section {
+    padding: 12px;
+  }
+  .action {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .bar {
+    grid-template-columns: 99px 1fr 63px;
+    font-size: 13px;
+  }
+  .spark {
+    height: 47px;
+  }
+  main {
+    padding: 15px 0;
+  }
+}

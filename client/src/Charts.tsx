@@ -1,0 +1,197 @@
+import {
+  AreaChart,
+  Area,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
+import type { ServiceSummary, Trend } from "@id8devhub/shared";
+export const money = (n: number) =>
+  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+export const compact = (n: number) =>
+  n.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 2 });
+const tabs = {
+  requests: "Requests",
+  errorRate: "Error rate",
+  p95Ms: "Latency",
+  costUsd: "Cost",
+};
+export type Metric = keyof typeof tabs;
+export function Spark({
+  rows,
+  field,
+  color,
+}: {
+  rows: Trend[];
+  field: Metric;
+  color: string;
+}) {
+  return (
+    <div className="spark">
+      <ResponsiveContainer>
+        <AreaChart data={rows}>
+          <defs>
+            <linearGradient id={field} x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor={color} stopOpacity=".28" />
+              <stop offset="100%" stopColor={color} stopOpacity=".01" />
+            </linearGradient>
+          </defs>
+          <YAxis hide domain={["dataMin", "dataMax"]} />
+          <Area
+            type="monotone"
+            dataKey={field}
+            stroke={color}
+            strokeWidth={2}
+            fill={"url(#" + field + ")"}
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+export function Charts({
+  rows,
+  services,
+  metric,
+  change,
+  select,
+}: {
+  rows: Trend[];
+  services: ServiceSummary[];
+  metric: Metric;
+  change: (m: Metric) => void;
+  select: (s: string) => void;
+}) {
+  const sorted = [...services].sort(
+    (a, b) => (b.totalCost ?? 0) - (a.totalCost ?? 0),
+  );
+  const first = sorted[0];
+  const fmt = (v: number) =>
+    metric === "errorRate"
+      ? v.toFixed(2) + "%"
+      : metric === "p95Ms"
+        ? v + " ms"
+        : metric === "costUsd"
+          ? money(v)
+          : compact(v);
+  return (
+    <div className="charts">
+      <section>
+        <div className="flex flex-wrap justify-between gap-3">
+          <h2>Performance trends</h2>
+          <div className="tabs">
+            {(Object.keys(tabs) as Metric[]).map((key) => (
+              <button
+                key={key}
+                aria-pressed={metric === key}
+                onClick={() => change(key)}
+              >
+                {tabs[key]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="plot">
+          <ResponsiveContainer>
+            <AreaChart data={rows} margin={{ right: 24, top: 10 }}>
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="4 4"
+                stroke="var(--border)"
+              />
+              <XAxis
+                dataKey="date"
+                tickFormatter={(s) =>
+                  new Date(s).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    timeZone: "UTC",
+                  })
+                }
+                tickLine={false}
+                minTickGap={12}
+              />
+              <YAxis
+                width={68}
+                axisLine={false}
+                tickLine={false}
+                domain={["auto", "auto"]}
+                tickFormatter={fmt}
+              />
+              <Tooltip
+                contentStyle={{ background: "var(--card)", borderRadius: 10 }}
+                formatter={(v) => fmt(Number(v))}
+              />
+              {metric === "p95Ms" && services.length > 1 ? (
+                services.map((s, i) => (
+                  <Area
+                    isAnimationActive={false}
+                    key={s.service}
+                    name={s.service}
+                    dataKey={(r) => r.latencyByService[s.service]}
+                    fill="none"
+                    stroke={"hsl(" + i * 137.5 + " 70% 48%)"}
+                    strokeWidth={2}
+                  />
+                ))
+              ) : (
+                <Area
+                  isAnimationActive={false}
+                  dataKey={metric}
+                  name={tabs[metric]}
+                  stroke="var(--blue)"
+                  strokeWidth={2.5}
+                  fill="var(--blue)"
+                  fillOpacity={0.13}
+                  dot={{ r: 4, fill: "var(--card)" }}
+                />
+              )}
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+      <section>
+        <h2 className="mb-3">
+          {services.length > 1 ? "Cost by service" : "Service summary"}
+        </h2>
+        {services.length > 1
+          ? sorted.map((s) => (
+              <button
+                className="bar"
+                key={s.service}
+                onClick={() => select(s.service)}
+              >
+                {s.service}
+                <span>
+                  <i
+                    style={{
+                      width:
+                        (100 * (s.totalCost ?? 0)) / (first.totalCost || 1) +
+                        "%",
+                    }}
+                  />
+                </span>
+                {s.totalCost == null ? "—" : money(s.totalCost)}
+              </button>
+            ))
+          : Object.entries({
+              Service: first.service,
+              Region: first.region,
+              Errors: first.totalErrors?.toLocaleString("en-US") ?? "—",
+              "Peak daily P95":
+                first.peakP95Ms == null ? "—" : first.peakP95Ms + " ms",
+              Coverage:
+                first.daysAvailable + "/" + first.daysExpected + " days",
+            }).map(([k, v]) => (
+              <p key={k} className="justify-between py-2">
+                {k}
+                <strong>{v}</strong>
+              </p>
+            ))}
+      </section>
+    </div>
+  );
+}
