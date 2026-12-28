@@ -6,14 +6,18 @@
     "dev:server": "pnpm --filter server dev",
     "dev": "pnpm --parallel --filter client --filter server run dev",
     "build": "pnpm -r run build",
-    "typecheck": "pnpm -r run typecheck",
+    "typecheck": "pnpm -r run typecheck && tsc -p e2e",
     "test": "pnpm --filter @id8devhub/shared build && vitest run",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:frontend": "pnpm build && playwright test",
+    "test:all": "pnpm test && pnpm test:frontend"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.3",
