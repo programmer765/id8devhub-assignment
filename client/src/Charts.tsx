@@ -6,6 +6,7 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
+  ReferenceLine,
 } from "recharts";
 import type { ServiceSummary, Trend } from "@id8devhub/shared";
 export const money = (n: number) =>
@@ -19,6 +20,19 @@ const tabs = {
   costUsd: "Cost",
 };
 export type Metric = keyof typeof tabs;
+function excluded(row: Trend, metric: Metric) {
+  const m = row.missingServices;
+  return metric === "errorRate"
+    ? [...new Set([...m.requests, ...m.errors])]
+    : m[metric];
+}
+function shortDate(date: string) {
+  return new Date(date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
 export function Spark({
   rows,
   field,
@@ -31,7 +45,11 @@ export function Spark({
   return (
     <div className="spark">
       <ResponsiveContainer>
-        <AreaChart data={rows}>
+        <AreaChart
+          data={rows.map((row) =>
+            excluded(row, field).length ? { ...row, [field]: null } : row,
+          )}
+        >
           <defs>
             <linearGradient id={field} x1="0" y1="0" x2="0" y2="1">
               <stop stopColor={color} stopOpacity=".28" />
@@ -69,6 +87,10 @@ export function Charts({
     (a, b) => (b.totalCost ?? 0) - (a.totalCost ?? 0),
   );
   const first = sorted[0];
+  const gaps = rows.filter((row) => excluded(row, metric).length);
+  const missingNote = (row: Trend) =>
+    shortDate(row.date) + " · " + excluded(row, metric).join(", ") + " missing";
+
   const fmt = (v: number) =>
     metric === "errorRate"
       ? v.toFixed(2) + "%"
@@ -121,10 +143,26 @@ export function Charts({
                 domain={["auto", "auto"]}
                 tickFormatter={fmt}
               />
+              {gaps.map((row) => (
+                <ReferenceLine
+                  key={row.date}
+                  x={row.date}
+                  stroke="#d97706"
+                  strokeWidth={2}
+                  strokeDasharray="5 3"
+                />
+              ))}
               <Tooltip
+                filterNull={false}
+                labelFormatter={(label) => {
+                  const row = rows.find((r) => r.date === label);
+                  return row && excluded(row, metric).length
+                    ? missingNote(row)
+                    : String(label);
+                }}
                 isAnimationActive={false}
                 contentStyle={{ background: "var(--card)", borderRadius: 10 }}
-                formatter={(v) => fmt(Number(v))}
+                formatter={(v) => (v == null ? "Unavailable" : fmt(Number(v)))}
               />
               {metric === "p95Ms" && services.length > 1 ? (
                 services.map((s, i) => (
@@ -153,6 +191,12 @@ export function Charts({
             </AreaChart>
           </ResponsiveContainer>
         </div>
+        {gaps.length > 0 && (
+          <p className="chart-gaps">
+            {gaps.map(missingNote).join("  /  ")}. Only reported values are
+            shown.
+          </p>
+        )}
       </section>
       <section>
         <h2 className="mb-3">

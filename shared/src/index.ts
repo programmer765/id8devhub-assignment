@@ -79,6 +79,7 @@ export interface Overview extends Totals {
 }
 export interface Trend extends Omit<Usage, "service" | "region"> {
   errorRate: number | null;
+  missingServices: Record<keyof Coverage["missing"], string[]>;
   latencyByService: Record<string, number | null>;
   missing: Coverage["missing"];
 }

@@ -243,8 +243,16 @@ export function analyze(dataset: Dataset, filters: Filters) {
     return [...new Set(selected.map((s) => s.date))].sort().map((date) => {
       const daily = selected.filter((s) => s.date === date);
       const { totals, missing } = summarize(daily);
+      const absent = (key: keyof Coverage["missing"]) =>
+        daily.filter((s) => s.value?.[key] == null).map((s) => s.service);
       return {
         date,
+        missingServices: {
+          requests: absent("requests"),
+          errors: absent("errors"),
+          costUsd: absent("costUsd"),
+          p95Ms: absent("p95Ms"),
+        },
         missing,
         requests: totals.totalRequests,
         errors: totals.totalErrors,

@@ -152,3 +152,15 @@ test("latest week totals and search degradation match the supplied data", () => 
   ).toMatchObject({ totalErrors: 42156, peakP95Ms: 1389 });
   expect(a.trends()[0].p95Ms).toBeNull();
 });
+
+test("daily gaps name only the services missing each metric", () => {
+  const days = analyze(dataset, {}).trends();
+  expect(days[18].missingServices.requests).toEqual(["web-gateway"]);
+  expect(days[8].missingServices.costUsd).toEqual(["search"]);
+  expect(days[8].missingServices.requests).toEqual([]);
+  expect(days[4].missingServices.p95Ms).toEqual(["media-resize"]);
+  expect(
+    analyze(dataset, { service: "ledger" }).trends()[18].missingServices
+      .requests,
+  ).toEqual([]);
+});
