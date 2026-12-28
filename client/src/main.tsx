@@ -10,7 +10,7 @@ import type { Metadata } from "@id8devhub/shared";
 import Dashboard from "./Dashboard";
 import "@fontsource-variable/geist";
 import "./index.css";
-import "./details.css"
+import "./details.css";
 
 const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 60000 } },

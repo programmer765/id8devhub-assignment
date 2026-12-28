@@ -4,15 +4,15 @@ From the workspace root, run `pnpm install`, then `pnpm dev:server`. The API def
 
 ## GET routes
 
-| Path | Result |
-| --- | --- |
-| /health | Load status and accepted record count |
-| /api/v1/metadata | Available service names, regions and date bounds |
+| Path                 | Result                                                                            |
+| -------------------- | --------------------------------------------------------------------------------- |
+| /health              | Load status and accepted record count                                             |
+| /api/v1/metadata     | Available service names, regions and date bounds                                  |
 | /api/v1/data-quality | Whole-file counts, issues and actions with one-based row numbers where applicable |
-| /api/v1/overview | Totals and changes from the preceding equal-length period |
-| /api/v1/trends | Daily values including gaps and per-service P95 |
-| /api/v1/services | Per-service totals, highest daily P95, error share and status |
-| /api/v1/insights | Findings sorted by severity |
+| /api/v1/overview     | Totals and changes from the preceding equal-length period                         |
+| /api/v1/trends       | Daily values including gaps and per-service P95                                   |
+| /api/v1/services     | Per-service totals, highest daily P95, error share and status                     |
+| /api/v1/insights     | Findings sorted by severity                                                       |
 
 The last four routes accept optional service, region, startDate and endDate. Dates are inclusive YYYY-MM-DD within the observed range. Defaults cover the full file. Example request
 

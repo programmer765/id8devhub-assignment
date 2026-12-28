@@ -8,36 +8,40 @@ export function preset({ min, max }: Metadata["dateRange"], days: number) {
   const start = dayKey(subDays(parseISO(max), days - 1));
   return { startDate: start < min ? min : start, endDate: max };
 }
-export function useFilters(metadata: Metadata) {
-  const defaults = {
+function defaultFilters(metadata: Metadata) {
+  return {
     service: "",
     region: "",
     ...preset(metadata.dateRange, 7),
   };
-  function read() {
-    const params = new URLSearchParams(location.search);
-    const { min, max } = metadata.dateRange;
-    const valid = (s: string) =>
-      s >= min && s <= max && isValid(parseISO(s)) && dayKey(parseISO(s)) === s;
-    const startDate = params.get("startDate") ?? min,
-      endDate = params.get("endDate") ?? max;
-    const service = params.get("service") ?? "",
-      region = params.get("region") ?? "";
-    return {
-      ...defaults,
-      ...((params.has("startDate") || params.has("endDate")) &&
-      valid(startDate) &&
-      valid(endDate) &&
-      startDate <= endDate
-        ? { startDate, endDate }
-        : {}),
-      service: metadata.services.includes(service) ? service : "",
-      region: metadata.regions.includes(region) ? region : "",
-    };
-  }
-  const [selection, setSelection] = useState(read);
+}
+function readFilters(metadata: Metadata) {
+  const defaults = defaultFilters(metadata);
+  const params = new URLSearchParams(location.search);
+  const { min, max } = metadata.dateRange;
+  const valid = (s: string) =>
+    s >= min && s <= max && isValid(parseISO(s)) && dayKey(parseISO(s)) === s;
+  const startDate = params.get("startDate") ?? min,
+    endDate = params.get("endDate") ?? max;
+  const service = params.get("service") ?? "",
+    region = params.get("region") ?? "";
+  return {
+    ...defaults,
+    ...((params.has("startDate") || params.has("endDate")) &&
+    valid(startDate) &&
+    valid(endDate) &&
+    startDate <= endDate
+      ? { startDate, endDate }
+      : {}),
+    service: metadata.services.includes(service) ? service : "",
+    region: metadata.regions.includes(region) ? region : "",
+  };
+}
+export function useFilters(metadata: Metadata) {
+  const defaults = defaultFilters(metadata);
+  const [selection, setSelection] = useState(() => readFilters(metadata));
   useEffect(() => {
-    const restore = () => setSelection(read());
+    const restore = () => setSelection(readFilters(metadata));
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, [metadata]);
