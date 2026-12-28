@@ -5,7 +5,6 @@ interface Props {
   label: string;
   icon: LucideIcon;
   value: string;
-  display?: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
 }
@@ -14,7 +13,6 @@ export function FilterSelect({
   label,
   icon: Icon,
   value,
-  display,
   options,
   onChange,
 }: Props) {
@@ -22,7 +20,7 @@ export function FilterSelect({
     <Select.Root value={value} onValueChange={onChange}>
       <Select.Trigger className="filter-trigger" aria-label={label}>
         <Icon aria-hidden />
-        <Select.Value>{display}</Select.Value>
+        <Select.Value />
         <Select.Icon asChild>
           <ChevronDown />
         </Select.Icon>

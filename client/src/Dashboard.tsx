@@ -4,93 +4,30 @@ import { QualityPanel } from "./Quality";
 import { useFilters } from "./filters";
 import { FilterSelect } from "./FilterSelect";
 import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type {
-  Metadata,
-  Overview,
-  Insight,
-  ServiceSummary,
-  Trend,
-  AnalyticsResponse,
-} from "@id8devhub/shared";
+import { Insights } from "./Insights";
+import { useReport } from "./useReport";
+import type { Metadata, Overview } from "@id8devhub/shared";
+import { money, compact } from "./formatters";
 import {
   Layers,
   Globe,
-  Lightbulb,
-  ChevronDown,
-  ArrowRight,
   ArrowLeft,
   TriangleAlert,
   Database,
 } from "lucide-react";
-import { Charts, Spark, money, compact, type Metric } from "./Charts";
+import { Charts, Spark, type Metric } from "./Charts";
 
-function describe(i: Insight) {
-  const name = i.service[0].toUpperCase() + i.service.slice(1);
-  const fmt = (n: number) =>
-    i.unit === "ms"
-      ? n.toLocaleString("en-US") + " ms"
-      : i.unit === "percent"
-        ? n.toFixed(2) + "%"
-        : i.unit === "usd"
-          ? money(n)
-          : n.toLocaleString("en-US");
-  if (i.type === "HIGH_ERROR_CONTRIBUTION")
-    return (
-      name + " accounts for " + i.currentValue.toFixed(1) + "% of all errors."
-    );
-  return (
-    name +
-    " " +
-    i.title.toLowerCase().replace("p95", "P95") +
-    " from " +
-    fmt(i.previousValue!) +
-    " to " +
-    fmt(i.currentValue) +
-    "."
-  );
-}
 export default function Dashboard({ metadata }: { metadata: Metadata }) {
   const { selection, update, defaults } = useFilters(metadata);
   const { service, region, startDate, endDate } = selection;
   const setService = (service: string) => update({ service });
-  const [open, setOpen] = useState(true),
-    [metric, setMetric] = useState<Metric>("requests");
-  const params = new URLSearchParams({ startDate, endDate });
-  if (service) params.set("service", service);
-  if (region) params.set("region", region);
-  const query = useQuery({
-    placeholderData: keepPreviousData,
-    queryKey: ["report", params.toString()],
-    queryFn: async ({ signal }) => {
-      async function get<T>(path: string): Promise<AnalyticsResponse<T>> {
-        const r = await fetch("/api/v1/" + path + "?" + params, { signal });
-        if (!r.ok) throw Error("Report unavailable");
-        return r.json();
-      }
-      const [overview, trends, alerts, services] = await Promise.all([
-        get<Overview>("overview"),
-        get<Trend[]>("trends"),
-        get<Insight[]>("insights"),
-        get<ServiceSummary[]>("services"),
-      ]);
-      return {
-        selection: params.toString(),
-        stats: overview.data,
-        meta: overview.meta,
-        trends: trends.data,
-        alerts: alerts.data,
-        services: services.data,
-      };
-    },
-  });
+  const [metric, setMetric] = useState<Metric>("requests");
+  const query = useReport(selection);
   const investigate = (name: string, tab: Metric) => {
     setService(name);
     setMetric(tab);
   };
   const report = query.data;
-  const noHistory =
-    report?.stats.comparisons.totalRequests.reason === "Period unavailable";
   const reset = () => {
     update(defaults);
     setMetric("requests");
@@ -253,76 +190,11 @@ export default function Dashboard({ metadata }: { metadata: Metadata }) {
               as zero.
             </p>
           )}
-          <section className="insights">
-            <div className="flex items-center flex-wrap gap-3">
-              <h2>
-                <Lightbulb />
-                Insights ({report.alerts.length})
-              </h2>
-              {!service && report.alerts.length > 0 && (
-                <button
-                  className="action"
-                  onClick={() =>
-                    investigate(report.alerts[0].service, "errorRate")
-                  }
-                >
-                  Investigate {report.alerts[0].service}
-                  <ArrowRight />
-                </button>
-              )}
-              <button aria-expanded={open} onClick={() => setOpen(!open)}>
-                {open ? "Collapse" : "Expand"}
-                <ChevronDown className={open ? "rotate-180" : ""} />
-              </button>
-            </div>
-            <div className="disclosure" inert={!open}>
-              <div>
-                {noHistory && (
-                  <p className="mt-3" role="status">
-                    Trend alerts are unavailable. There isn’t enough earlier
-                    data for an equal-length comparison. Try a shorter range
-                    ending later in the month.
-                  </p>
-                )}
-                {report.alerts.length ? (
-                  report.alerts.map((i) => (
-                    <button
-                      className="finding"
-                      key={i.service + i.type}
-                      onClick={() =>
-                        investigate(
-                          i.service,
-                          i.unit === "ms"
-                            ? "p95Ms"
-                            : i.unit === "usd"
-                              ? "costUsd"
-                              : i.unit === "requests"
-                                ? "requests"
-                                : "errorRate",
-                        )
-                      }
-                    >
-                      <span className={i.severity}>
-                        <i />
-                        {i.severity}
-                      </span>
-                      {describe(i)}
-                      <ArrowRight className="ml-auto" />
-                    </button>
-                  ))
-                ) : noHistory ? null : (
-                  <p className="mt-3">
-                    {!report.meta.isComplete ||
-                    Object.values(report.stats.comparisons).some(
-                      (c) => c.reason,
-                    )
-                      ? "No alerts from the checks that could run. Missing or undefined values limit comparisons."
-                      : "No alert thresholds were crossed."}
-                  </p>
-                )}{" "}
-              </div>
-            </div>
-          </section>
+          <Insights
+            report={report}
+            service={service}
+            investigate={investigate}
+          />
           <Charts
             rows={report.trends}
             services={report.services}

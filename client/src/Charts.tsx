@@ -9,10 +9,7 @@ import {
   ReferenceLine,
 } from "recharts";
 import type { ServiceSummary, Trend } from "@id8devhub/shared";
-export const money = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
-export const compact = (n: number) =>
-  n.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 2 });
+import { money, compact } from "./formatters";
 const tabs = {
   requests: "Requests",
   errorRate: "Error rate",

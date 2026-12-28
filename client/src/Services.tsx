@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-table";
 import { Search, ArrowDown, ArrowUp, ArrowUpDown, X, Info } from "lucide-react";
 import type { ServiceSummary } from "@id8devhub/shared";
-import { money } from "./Charts";
+import { money } from "./formatters";
 
 const priority = {
   critical: 0,
