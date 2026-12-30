@@ -1,5 +1,9 @@
 # Pulse · Service usage dashboard
 
+**[Open the live Pulse dashboard](https://pulse-id8devhub-q9sq.onrender.com/)** · [API health](https://pulse-id8devhub-q9sq.onrender.com/health)
+
+The free Render service may take about a minute to wake up after inactivity.
+
 Pulse helps an operations lead decide which of eight services to investigate first. It uses [30 days of supplied data](server/data/service-usage.json) from October 1–30, 2026. The API connection indicator reports server availability. The observations are historical.
 
 ## Run locally
