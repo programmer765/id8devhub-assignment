@@ -85,7 +85,3 @@ pnpm test:all
 | `pnpm lint` and `pnpm format:check` | Checks ESLint and Prettier rules.                                                                                                             |
 
 I verified startup from a clean project copy and checked the default KPIs and eight service rows in Chrome. The [browser test guide](e2e/README.md) also explains how to use an installed Chrome browser.
-
-## One thing I would change
-
-With more history, I would compare each service against its own weekday baseline. A weekend traffic drop might be routine for one service and unusual for another. Thirty days gives only four or five examples of each weekday, so I chose explicit thresholds that a reviewer can reproduce from the data.
