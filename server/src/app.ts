@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import express, { type ErrorRequestHandler, type Response } from "express";
 import { filters, type ApiError } from "@id8devhub/shared";
 import { analyze } from "./analytics.js";
@@ -67,6 +68,11 @@ export function createApp(dataset: Dataset | null): express.Express {
     }
     app.use("/api/v1", api);
   }
+  app.use(
+    express.static(
+      fileURLToPath(new URL("../../client/dist/", import.meta.url)),
+    ),
+  );
   app.use((_req, res) => fail(res, 404, "NOT_FOUND", "Route not found."));
   const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
     console.error(error);

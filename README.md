@@ -65,7 +65,7 @@ Partial totals include only available observations. Missing values never become 
 
 ## Verification
 
-After the initial installation, run the following from the repository root. The browser suite needs a one-time Chromium download and free ports 15000 and 14173. It starts and stops its own servers.
+After the initial installation, run the following from the repository root. The browser suite needs a one-time Chromium download and a free port 15000. It starts and stops its own server.
 
 ```sh
 pnpm exec playwright install chromium

@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: pulse-id8devhub
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm build
+    startCommand: node server/dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.21.0"
+      - key: NODE_ENV
+        value: production
